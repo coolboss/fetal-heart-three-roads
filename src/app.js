@@ -303,7 +303,7 @@ function renderAtlas() {
   <div class="card head" style="--c:${g.col}">
     <div class="tag" style="color:${g.col}">${g.name} · ${g.sub}</div>
     <h1>${esc(l.name)}</h1><p class="sig">“${esc(l.sig)}”</p>
-    <div class="badges"><span class="bd">Road borrowed: <b>${esc(l.road)}</b></span><span class="bd">Level of care: <b>${esc(l.loc)}</b></span></div>
+    <div class="badges"><span class="bd">Road borrowed: <b>${esc(l.road)}</b></span><span class="bd">Level of care: <b>${esc(l.loc)}</b></span>${l.id!=="normal"?`<button class="bd dlv" data-dlv="${l.id}">Where to deliver →</button>`:""}</div>
   </div>
   <div class="card"><h2>On the scan <span class="dim">· ${FLOOR[state.view]}</span></h2>
     <div class="vtabs">${vs.map(v => `<button data-v="${v}" class="${v === state.view ? 'on' : ''}">${VIEWNAMES[v]}</button>`).join('')}
@@ -445,8 +445,86 @@ function renderQuiz() {
   const nq = $('#nq'); if (nq) nq.onclick = newQ;
 }
 
+/* --- TGA tab --- */
+const TG = { m: 'd' };
+const TGM = { normal: { av: 'c', va: 'c', note: 'Each artery leaves its proper ventricle. One figure 8.' }, d: { av: 'c', va: 'd', note: 'One swap, at the arteries. Blue blood goes back to the body.' }, cc: { av: 'd', va: 'd', note: 'Two swaps that cancel out. Blood takes the normal route, but the RV pumps to the body.' } };
+function tgSvg(m) {
+  const W = 130, P = { RA: [30, 60, 48], LA: [200, 60, 48], mRV: [30, 180, 56], mLV: [200, 180, 56], PA: [30, 308, 48], Ao: [200, 308, 48], lungs: [30, 410, 44], body: [200, 410, 44] };
+  const cx = k => P[k][0] + W / 2;
+  const box = (k, cls, t, s, w) => { const [x, y, h] = P[k]; return `<rect class="bx ${cls}" x="${x}" y="${y}" width="${W}" height="${h}" rx="10"/><text class="t1" x="${x + W / 2}" y="${y + h / 2 - 2}" text-anchor="middle">${t}</text><text class="t2${w ? ' w' : ''}" x="${x + W / 2}" y="${y + h / 2 + 15}" text-anchor="middle">${s}</text>`; };
+  const edge = (a, b, c, dis) => { const x1 = cx(a), y1 = P[a][1] + P[a][2] + 3, x2 = cx(b), y2 = P[b][1] - 7, mm = (y1 + y2) / 2; return `<path class="e ${c}${dis ? ' dis' : ''}" d="M${x1} ${y1}C${x1} ${mm},${x2} ${mm},${x2} ${y2}" marker-end="url(#tga${c})"/>`; };
+  const o = TGM[m], av = o.av === 'c' ? { RA: 'mRV', LA: 'mLV' } : { RA: 'mLV', LA: 'mRV' }, va = o.va === 'c' ? { mRV: 'PA', mLV: 'Ao' } : { mRV: 'Ao', mLV: 'PA' };
+  const col = { RA: 'b', LA: 'r' }; col[av.RA] = 'b'; col[av.LA] = 'r'; col[va.mRV] = col.mRV; col[va.mLV] = col.mLV;
+  const lungOK = col.PA === 'b', bodyOK = col.Ao === 'r', sysRV = va.mRV === 'Ao';
+  let s = `<defs>${[['b', '#4d8dff'], ['r', '#ff6b6b']].map(([c, f]) => `<marker id="tga${c}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9z" fill="${f}"/></marker>`).join('')}</defs>`;
+  s += `<text class="t2" x="95" y="28" text-anchor="middle" style="fill:#4d8dff;font-weight:600">from the body</text><text class="t2" x="265" y="28" text-anchor="middle" style="fill:#ff6b6b;font-weight:600">from the lungs</text><path class="e b" d="M95 36V52" marker-end="url(#tgab)"/><path class="e r" d="M265 36V52" marker-end="url(#tgar)"/>`;
+  s += edge('RA', av.RA, 'b', o.av === 'd') + edge('LA', av.LA, 'r', o.av === 'd') + edge('mRV', va.mRV, col.mRV, o.va === 'd') + edge('mLV', va.mLV, col.mLV, o.va === 'd') + edge('PA', 'lungs', col.PA) + edge('Ao', 'body', col.Ao);
+  s += box('RA', 'b', 'RA', 'right atrium') + box('LA', 'r', 'LA', 'left atrium');
+  s += box('mRV', col.mRV + (sysRV ? ' w' : ''), 'RV', sysRV ? 'pumps to the body' : 'morphological right', sysRV) + box('mLV', col.mLV, 'LV', 'morphological left');
+  s += box('PA', col.PA, 'PA', 'pulmonary artery') + box('Ao', col.Ao, 'Aorta', 'aorta');
+  s += box('lungs', 'n' + (lungOK ? '' : ' w'), 'Lungs', lungOK ? 'get blue blood ✓' : 'get red blood ✗', !lungOK) + box('body', 'n' + (bodyOK ? '' : ' w'), 'Body', bodyOK ? 'gets red blood ✓' : 'gets blue blood ✗', !bodyOK);
+  const par = o.av !== o.va, rows = [['Atrium → ventricle', o.av === 'c' ? 'Concordant' : 'Discordant', o.av === 'c'], ['Ventricle → artery', o.va === 'c' ? 'Concordant' : 'Discordant', o.va === 'c'], ['Circulation', par ? 'Two parallel loops' : 'In series', !par], ['At birth', par ? 'Blue unless blood mixes' : sysRV ? 'Pink, RV pumps to body' : 'Pink', !par && !sysRV]];
+  return { svg: s, rows: rows.map(r => `<div class="trow"><span>${r[0]}</span><span class="tchip${r[2] ? '' : ' bad'}">${r[1]}</span></div>`).join(''), note: o.note };
+}
+function tgDraw() {
+  const r = tgSvg(TG.m);
+  $('#tgw').innerHTML = r.svg; $('#tgread').innerHTML = r.rows; $('#tgnote').textContent = r.note;
+  document.querySelectorAll('#tgseg button').forEach(b => b.classList.toggle('on', b.dataset.m === TG.m));
+}
+function renderTGA() {
+  const eight = sw => `<path class="lp" stroke="#4d8dff" d="M60 75C100 45 100 15 60 15"/><path class="lp" stroke="#ff6b6b" d="M60 15C20 15 20 45 60 75"/><path class="lp" stroke="#ff6b6b" d="M60 75C100 105 100 135 60 135"/><path class="lp" stroke="#4d8dff" d="M60 135C20 135 20 105 60 75"/>${sw ? '<circle cx="60" cy="75" r="15" fill="none" stroke="#ffcf4a" stroke-width="2.5" stroke-dasharray="4 4"/>' : ''}`;
+  const circles = `<circle cx="60" cy="42" r="28" fill="none" stroke="#ff6b6b" stroke-width="6"/><circle cx="60" cy="108" r="28" fill="none" stroke="#4d8dff" stroke-width="6"/><path d="M60 72V78" stroke="#ffcf4a" stroke-width="3"/>`;
+  const E = [['Normal', 'one figure 8', eight(false)], ['d-TGA', 'two separate circles', circles], ['ccTGA', 'same 8, two swaps', eight(true)]];
+  const det = (dot, t, body) => `<details class="tdet"><summary><span class="tdot" style="background:${dot}"></span>${t}</summary>${body}</details>`;
+  $('#tga').innerHTML = `
+  <section class="hero"><h1>Transposition: <em>one swap or two</em></h1><p class="lead">Switch between the three hearts and follow the blood through each connection.</p></section>
+  <div class="card"><div class="seg" id="tgseg"><button data-m="normal">Normal</button><button data-m="d">d-TGA</button><button data-m="cc">ccTGA (L-TGA)</button></div>
+   <div class="tgh"><div><svg class="tw" id="tgw" viewBox="0 0 360 470" role="img" aria-label="Wiring chart of atria, ventricles and great arteries"></svg>
+    <div class="tkey"><span><i></i>concordant</span><span><i class="d"></i>discordant</span><span style="color:#4d8dff">blue = deoxygenated</span><span style="color:#ff6b6b">red = oxygenated</span></div></div>
+    <div><p class="tnote" id="tgnote"></p><div id="tgread" style="border-top:2px solid var(--tx)"></div>
+     ${det('var(--cy)', 'Wiring view vs real anatomy', '<ul><li>d-TGA: the ventricles are in their normal places (d-loop). The aorta sits anterior and to the right of the PA.</li><li>ccTGA: the ventricles have swapped sides (L-loop), so the morphological RV is on the left. The aorta sits anterior and to the left.</li><li>Either way, the two arteries run parallel instead of crossing.</li></ul>')}
+     ${det('var(--cy)', 'What “d” and “L” mean', '<p>Dextro (right) and levo (left), the direction the embryonic heart tube loops. They describe position, not physiology. That is why many cardiologists simply say TGA and ccTGA.</p>')}
+     <div class="badges" style="margin-top:12px"><button class="lnk" data-les="dtga">d-TGA on the scanner →</button><button class="lnk" data-les="cctga">ccTGA on the scanner →</button><button class="lnk" data-les="dorv">DORV / Taussig-Bing →</button></div></div></div></div>
+  <div class="card"><h2>Remember it as a figure 8</h2><p class="dim" style="margin-top:-6px">The heart sits at the waist of each 8.</p><div class="t8">${E.map(e => `<figure><svg viewBox="0 0 120 150" role="img" aria-label="${e[0]}: ${e[1]}">${e[2]}</svg><figcaption><b>${e[0]}</b><small>${e[1]}</small></figcaption></figure>`).join('')}</div></div>
+  <div class="grid2">
+   <div class="card"><h2>d-TGA: three subtypes</h2><p class="dim">What decides the baby's course is how much the two loops can mix.</p>
+    <div class="tsplit" aria-hidden="true"><div style="flex:55;background:#2f6bd6">Intact septum</div><div style="flex:35;background:#7a5bd0">With VSD</div><div style="flex:10;background:#d24b4b"></div></div>
+    <p class="small dim">Rough share: about half, about a third, about 1 in 10</p>
+    ${det('#2f6bd6', 'Intact ventricular septum', '<ul><li>Mixing only at the PFO and the duct, so it is the most urgent type</li><li>Blue within hours of birth</li><li>PGE1, often a balloon atrial septostomy (Rashkind)</li><li>Arterial switch (Jatene) in the first 2–3 weeks, before the LV weakens</li></ul>')}
+    ${det('#7a5bd0', 'With VSD', '<ul><li>Mixing is better, so the baby is less blue</li><li>Risks: heart failure and early pulmonary vascular disease</li><li>Arterial switch with VSD closure, still done early</li></ul>')}
+    ${det('#d24b4b', 'With VSD and LVOT obstruction', '<ul><li>Pulmonary stenosis under the PA, so it behaves more like Fallot</li><li>Repair with Rastelli, REV or Nikaidoh rather than a simple switch</li></ul>')}</div>
+   <div class="card"><h2>ccTGA: what comes with it</h2><p class="dim">The route is normal. These are what cause trouble later.</p>
+    ${det('var(--amb)', 'Heart block', '<p>The AV node and bundle are displaced and fragile. Complete heart block can appear at any age, even before birth.</p>')}
+    ${det('var(--amb)', 'Leaky tricuspid valve', '<p>The tricuspid valve stays with the RV, so it sits on the high-pressure systemic side. It is often Ebstein-like and leaks.</p>')}
+    ${det('var(--amb)', 'VSD and pulmonary stenosis', '<p>Most patients have a VSD, pulmonary stenosis, or both. These decide whether the baby is blue or in failure.</p>')}
+    ${det('var(--amb)', 'Tiring systemic RV', '<p>A ventricle built for low pressure pumps to the whole body for life. Failure often shows up in adult life.</p>')}</div></div>
+  <div class="card"><h2>On the anomaly scan</h2><p class="dim">The 4-chamber view is what tells the two apart.</p><div class="fscroll"><table class="tbl ftbl"><tr><th>View</th><th>d-TGA</th><th>ccTGA</th></tr>
+   <tr><td>4-chamber</td><td>Looks normal, which is why it is missed</td><td>Abnormal: moderator band and the more apical AV valve sit in the left-sided ventricle</td></tr>
+   <tr><td>Outflows</td><td>Run parallel. The vessel from the LV dives back and branches, so it is the PA</td><td>Run parallel. The aorta is anterior and to the left</td></tr>
+   <tr><td>3-vessel trachea</td><td>Often only two vessels (aorta and SVC), the “I” sign</td><td>Abnormal vessel arrangement</td></tr>
+   <tr><td>Watch for</td><td>A small or flap-restricted foramen ovale, or a restrictive duct. Deliver where a septostomy can be done (LOC 3–4)</td><td>Fetal heart block, tricuspid regurgitation, VSD and PS. Isolated with normal rhythm: LOC 1</td></tr></table></div></div>`;
+  $('#tgseg').onclick = e => { const b = e.target.closest('button'); if (b) { TG.m = b.dataset.m; tgDraw(); } };
+  tgDraw();
+}
+
 /* --- shell --- */
-const TABS = { city: renderCity, nutshell: renderNutshell, roads: renderRoads, atlas: renderAtlas, lessons: renderLessons, scan: renderScan, quiz: renderQuiz };
+function renderDeliver() {
+  const sec = $('#deliver'); let f = sec.querySelector('iframe');
+  const want = state.dlv ? '#' + state.dlv : '';
+  if (!f) {
+    sec.innerHTML = '<iframe src="deliver.html' + want + '" title="Where to Deliver" style="display:block;width:100%;height:1200px;border:0;background:#0a0c0f"></iframe>';
+    f = sec.querySelector('iframe');
+    f.addEventListener('load', () => { try { const d = f.contentDocument; const fit = () => { f.style.height = Math.ceil(d.body.getBoundingClientRect().height) + 'px'; }; new ResizeObserver(fit).observe(d.body); fit(); } catch (e) { f.style.height = '85vh'; } });
+  } else if (state.dlv) { try { f.contentWindow.location.hash = state.dlv; } catch (e) {} }
+  state.dlv = null;
+}
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || !e.data.wtd) return;
+  if (e.data.wtd === 'top') { const y = $('#deliver').getBoundingClientRect().top + scrollY - 60; if (scrollY > y) window.scrollTo(0, Math.max(0, y)); }
+  if (e.data.wtd === 'les' && L_BY[e.data.id]) { location.hash = 'l-' + e.data.id; }
+});
+document.addEventListener('click', e => { const d = e.target.closest('[data-dlv]'); if (d) { e.preventDefault(); state.dlv = d.dataset.dlv; location.hash = 'deliver'; show('deliver'); window.scrollTo(0, 0); } });
+const TABS = { city: renderCity, nutshell: renderNutshell, roads: renderRoads, atlas: renderAtlas, deliver: renderDeliver, tga: renderTGA, lessons: renderLessons, scan: renderScan, quiz: renderQuiz };
 function show(tab) {
   if (tab !== 'lessons' && LX.clean) { LX.clean(); LX.clean = null; }
   state.tab = tab;
@@ -462,6 +540,7 @@ document.addEventListener('click', e => {
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('l-') && L_BY[h.slice(2)]) { const l = L_BY[h.slice(2)]; if (state.les !== l.id) { state.les = l.id; state.mode = 'f'; state.view = l.key || 'fcv'; } show('atlas'); }
+  else if (h.startsWith('d-')) { state.dlv = h.slice(2); show('deliver'); }
   else if (TABS[h]) show(h); else show('city');
 }
 window.addEventListener('hashchange', route);

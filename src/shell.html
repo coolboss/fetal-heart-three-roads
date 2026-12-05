@@ -202,11 +202,27 @@ h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}
 .steps4 span{font:600 22px 'IBM Plex Mono',monospace;color:var(--amb);display:block}.steps4 p{font-size:14px;margin:4px 0 0;color:#cfd5dc}
 @media(max-width:860px){.steps4{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps4,.gb{grid-template-columns:1fr}}
 
+/* TGA tab */
+.tw{width:100%;max-width:500px;height:auto;display:block;margin:0 auto}
+.tw .bx{stroke-width:1.5}.tw .bx.b{fill:#111a33;stroke:#4d8dff}.tw .bx.r{fill:#2a1316;stroke:#ff6b6b}.tw .bx.n{fill:#181d23;stroke:#3a434e}.tw .bx.w{stroke:#ffcf4a;stroke-width:3}
+.tw .t1{fill:#e6e9ed;font:600 16px 'IBM Plex Sans',system-ui,sans-serif}.tw .t2{fill:#8c96a3;font:500 11.5px 'IBM Plex Sans',system-ui,sans-serif}.tw .t2.w{fill:#ffcf4a;font-weight:600}
+.tw .e{fill:none;stroke-width:3;stroke-linecap:round}.tw .e.b{stroke:#4d8dff}.tw .e.r{stroke:#ff6b6b}.tw .e.dis{stroke-dasharray:7 6}
+@media(prefers-reduced-motion:no-preference){.tw .e{animation:tdraw .6s ease-out}@keyframes tdraw{from{opacity:.15}}}
+.tgh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}@media(max-width:760px){.tgh{grid-template-columns:minmax(0,1fr)}}
+.trow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.trow span:first-child{color:var(--dim)}
+.tchip{font-weight:600;padding:2px 10px;border-radius:10px;background:var(--pan2);white-space:nowrap}.tchip.bad{background:#2a2108;color:var(--amb)}
+.tnote{font-size:17px;font-weight:600;margin:4px 0 8px}
+.tkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:8px}.tkey i{display:inline-block;width:22px;border-top:3px solid var(--dim);vertical-align:middle;margin-right:6px}.tkey i.d{border-top-style:dashed}
+.t8{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:600px}.t8 figure{margin:0;text-align:center}.t8 svg{width:100%;max-width:140px;height:auto}.t8 b{display:block}.t8 small{color:var(--dim)}.t8 .lp{fill:none;stroke-width:6;stroke-linecap:round}
+.tsplit{display:flex;height:42px;border-radius:9px;overflow:hidden;margin:4px 0}.tsplit div{display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.tdet{border-bottom:1px solid var(--line)}.tdet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:600;list-style:none}.tdet summary::-webkit-details-marker{display:none}.tdet summary::after{content:'+';margin-left:auto;color:var(--dim);font-size:20px}.tdet[open] summary::after{content:'–'}.tdet p,.tdet ul{margin:0 0 12px;color:#cfd5dc;font-size:14.5px}.tdet ul{padding-left:20px}
+.tdot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--amb)}
 footer{max-width:1180px;margin:0 auto;padding:10px 16px 40px;color:var(--dim);font-size:13px}
+.bd.dlv{cursor:pointer;color:var(--amb);border-color:var(--amb);font:inherit}
 </style></head><body>
 <header><div class="hd"><div class="brand">THREE ROADS <span>· fetal heart atlas</span></div>
-<nav><button data-tab="city">The City</button><button data-tab="nutshell">In a Nutshell</button><button data-tab="roads">Three Roads</button><button data-tab="atlas">Atlas</button><button data-tab="lessons">Lessons</button><button data-tab="scan">Scan Room</button><button data-tab="quiz">Quiz</button></nav></div></header>
-<main><section class="page" id="city"></section><section class="page" id="nutshell" hidden></section><section class="page" id="roads" hidden></section><section class="page" id="atlas" hidden></section><section class="page" id="lessons" hidden></section><section class="page" id="scan" hidden></section><section class="page" id="quiz" hidden></section></main>
+<nav><button data-tab="city">The City</button><button data-tab="nutshell">In a Nutshell</button><button data-tab="roads">Three Roads</button><button data-tab="atlas">Atlas</button><button data-tab="deliver">Where to Deliver</button><button data-tab="tga">TGA</button><button data-tab="lessons">Lessons</button><button data-tab="scan">Scan Room</button><button data-tab="quiz">Quiz</button></nav></div></header>
+<main><section class="page" id="city"></section><section class="page" id="nutshell" hidden></section><section class="page" id="roads" hidden></section><section class="page" id="atlas" hidden></section><section class="page" id="deliver" hidden></section><section class="page" id="tga" hidden></section><section class="page" id="lessons" hidden></section><section class="page" id="scan" hidden></section><section class="page" id="quiz" hidden></section></main>
 <template id="doppler-template">
 <article class="plate" data-page="19"><div class="plate-top"><div class="number">19</div><div><div class="category">Doppler comparison lab</div><h2>Normal and abnormal outflow patterns</h2><p class="dek">Basal short axis, three-vessel view and three-vessel–trachea view. Compare anatomy, direction and probe-dependent colour.</p></div></div>
 <div id="fdv-atlas">

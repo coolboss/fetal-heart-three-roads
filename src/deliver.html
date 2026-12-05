@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where to Deliver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, a referral desk tool — short lines, no lecture.
+   IDEA: a transfer tag on a four-rung ladder — green, yellow, orange, red — like a triage label tied to the mother's file.
+   PICTURE: four hospitals climbing a ladder; the one this baby needs lights up.
+   COLOUR and TYPE: white / deep slate night; the four triage colours are the only hues. Archivo for titles, Atkinson Hyperlegible for reading.
+   LAYOUT: search on top, ladder, then colour bands of diagnoses; a lesion opens as its own tag with flags, four tiles and a timeline. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151b);--bg2:light-dark(#f3f5f7,#18202a);--ink:light-dark(#15191e,#e9edf1);--mut:light-dark(#5b6570,#9aa6b2);--rule:light-dark(#dde2e7,#2a3440);
+--g:light-dark(#1d7f45,#45c07a);--y:light-dark(#a87700,#f0c040);--o:light-dark(#c4520f,#ff8a4a);--r:light-dark(#c0262d,#ff5a5f);
+--gs:light-dark(#e3f4ea,#16301f);--ys:light-dark(#fdf3d6,#33290c);--os:light-dark(#fde6d6,#3a2213);--rs:light-dark(#fbe0e1,#3c1719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+button,input{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+details>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:10px}
+details>summary::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.emb body{background:#0a0c0f}.emb .brand,.emb footer{display:none}.emb .top{border-color:#252c35}
+.emb{--bg:#0a0c0f;--bg2:#12161b;--rule:#252c35}
+</style>
+<script>{let e=false;try{e=!!parent.document.querySelector("section#deliver iframe")}catch(x){}if(e){document.documentElement.classList.add("emb");document.documentElement.dataset.theme="dark"}}</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--rule)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.brand{font-family:Archivo;font-weight:800;font-size:15px;text-decoration:none;display:flex;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;text-decoration:none;font-size:15px;border:1px solid var(--rule)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="band top" style="padding-block:10px">
+ <div class="wrap nav">
+  <a class="brand" href="#home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="17" width="5" height="7" fill="var(--g)"/><rect x="8" y="12" width="5" height="12" fill="var(--y)"/><rect x="14" y="7" width="5" height="17" fill="var(--o)"/><rect x="20" y="2" width="5" height="22" fill="var(--r)"/></svg>Where to Deliver</a>
+  <nav class="tabs"><a href="#home" id="t-home">Diagnoses</a><a href="#rules" id="t-rules">Rules &amp; my centres</a></nav>
+ </div>
+</header>
+
+<style>
+.hero h1{font-size:clamp(30px,5vw,48px)}
+.hero p{color:var(--mut);max-width:62ch;margin:10px 0 18px}
+.srch{display:flex;gap:8px;max-width:620px}
+.srch input{flex:1;min-height:52px;font-size:17px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:var(--bg)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;margin-top:26px}
+.rung{text-align:center;border-radius:12px 12px 0 0;padding:10px 6px 12px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;text-decoration:none;transition:transform .2s,opacity .2s}
+.rung svg{width:min(70px,80%);height:auto}
+.rung b{font-family:Archivo;font-size:clamp(13px,2.2vw,17px);line-height:1.1}
+.rung span{font-size:clamp(11px,1.6vw,13px);line-height:1.25;opacity:.95}
+.rung.l1{background:var(--g);min-height:120px}.rung.l2{background:var(--y);min-height:150px;color:#1d1600}.rung.l3{background:var(--o);min-height:180px}.rung.l4{background:var(--r);min-height:210px}
+.ladder.pick .rung{opacity:.28}.ladder.pick .rung.on{opacity:1;transform:translateY(-6px);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.base{height:6px;background:var(--ink);border-radius:3px;margin-top:-1px}
+@media(max-width:520px){.rung span{display:none}.rung{min-height:auto!important;padding:8px 4px}.rung.l1{height:84px}.rung.l2{height:104px}.rung.l3{height:124px}.rung.l4{height:144px}}
+</style>
+<main id="home">
+<section class="band hero"><div class="wrap">
+ <h1>Read the fetal echo. Pick the diagnosis. Know where she should deliver.</h1>
+ <p>For obstetricians who do not need to know the anatomy. Find the diagnosis on the report, tick any warning words it uses, and you get the colour: where, when, how, and what must happen in the first hour.</p>
+ <div class="srch"><input id="q" type="search" placeholder="Type from the report: HLHS, Fallot, TGA, AVSD…" autocomplete="off" aria-label="Search diagnosis"></div>
+ <div class="ladder" id="lad1"></div><div class="base"></div>
+</div></section>
+
+<style>
+.lv{border-top:1px solid var(--rule)}
+.lvh{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start}
+.dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Archivo;font-weight:800;color:#fff;font-size:20px}
+.lvh h2{font-size:clamp(22px,3vw,30px)}.lvh p{margin:4px 0 0;color:var(--mut);font-size:16px}
+.sick{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-top:8px;padding:4px 10px;border-radius:20px;background:var(--bg2)}
+.grp{margin-top:16px}.grp h3{font-size:14px;font-family:inherit;font-weight:700;color:var(--mut);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;text-decoration:none;border:2px solid currentColor;font-weight:700;font-size:16px;background:var(--bg)}
+.chip small{font-weight:400;font-size:13px;opacity:.8}
+.chip:hover{background:var(--bg2)}
+.up{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--rs);color:var(--r)}
+.hide{display:none!important}.none{color:var(--mut);display:none}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap" id="bands"></div><p class="wrap none" id="nores">Nothing matches. Try another word from the report (for example “canal”, “transposition”, “atresia”), or ask the fetal cardiologist the four questions on the Rules page.</p></section>
+</main>
+
+<style>
+.tag{border:3px solid var(--lc);border-radius:18px;overflow:hidden;background:var(--bg)}
+.tag-h{background:var(--lc);color:#fff;padding:18px clamp(16px,3vw,28px);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.tag-h.l2{color:#1d1600}
+.tag-h h1{font-size:clamp(28px,4.5vw,44px)}.tag-h .al{font-size:14px;opacity:.9;margin-top:4px}
+.lvl{text-align:right;font-family:Archivo;font-weight:800;line-height:1.05}.lvl big{display:block;font-size:clamp(22px,3.4vw,32px)}.lvl small{font-size:13px;font-weight:600;opacity:.9}
+.tag-b{padding:clamp(16px,3vw,28px)}
+.plain{font-size:clamp(18px,2.2vw,21px);margin:0 0 18px;max-width:70ch}
+.flags{background:var(--bg2);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.flags h3{font-size:16px;margin-bottom:6px}
+.flags label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;border-top:1px solid var(--rule);font-size:16px}
+.flags label:first-of-type{border-top:0}
+.flags input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--r)}
+.flags .to{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;margin-left:6px;white-space:nowrap}
+.flags .gl{margin-top:8px;font-size:13px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+@media(max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;border-top:6px solid var(--lc)}
+.tile .k{font-family:Archivo;font-weight:800;font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.tile p{margin:6px 0 0;font-size:16px}
+.tile details summary{min-height:36px;font-size:14px;color:var(--mut);text-decoration:underline}
+.tile details p{font-size:15px;color:var(--mut)}
+</style>
+<main id="lesion" class="hide"><section class="band"><div class="wrap">
+ <p style="margin:0 0 12px"><a href="#home" style="min-height:44px;display:inline-flex;align-items:center">← All diagnoses</a></p>
+ <div class="tag" id="tag"></div>
+</div></section></main>
+
+<style>
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:6px 0 24px;position:relative}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:4px;background:var(--rule)}
+.st{position:relative;text-align:center;padding:0 6px}
+.st i{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 8px;background:var(--bg);border:4px solid var(--lc);position:relative}
+.st.hot i{background:var(--lc)}
+.st b{display:block;font-size:14px;font-family:Archivo}.st span{display:block;font-size:14px;color:var(--mut);line-height:1.35;margin-top:4px}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr)}.tl::before{left:15px;right:auto;top:10px;bottom:10px;width:4px;height:auto}.st{text-align:left;display:grid;grid-template-columns:34px 1fr;gap:4px 14px;padding:0 0 14px}.st i{grid-row:span 2;margin:0}.st span{margin:0}}
+.tg{border-top:1px solid var(--rule)}
+.tg summary{font-weight:700;font-size:17px}
+.tg summary::before{content:"+";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg2);font-weight:700;flex:none}
+.tg[open] summary::before{content:"–"}
+.tg ul{margin:0 0 14px;padding-left:22px}.tg li{margin:4px 0}.tg p{margin:0 0 14px}
+.ref{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ref input{width:90px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;font-size:16px;background:var(--bg)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:150px;font:15px/1.45 "Atkinson Hyperlegible",sans-serif;padding:10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg2);color:var(--ink)}
+.atl{font-style:italic}
+</style>
+
+<style>
+.rules h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:14px}
+.rl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}@media(max-width:980px){.rl{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.rl{grid-template-columns:minmax(0,1fr)}}
+.rc{border:1px solid var(--rule);border-radius:14px;padding:16px}
+.rc svg{width:44px;height:44px}.rc h3{font-size:18px;margin:8px 0 6px}.rc p{margin:0;font-size:16px;color:var(--mut)}
+.preg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.wk{background:var(--bg2);border-radius:10px;padding:10px;border-top:5px solid var(--ink)}
+.wk b{font-family:Archivo;font-size:18px;display:block}.wk span{font-size:14px;color:var(--mut);display:block;line-height:1.35}
+@media(max-width:760px){.preg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cent{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cent label{display:block;font-weight:700;font-size:15px}
+.cent input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;font-size:16px;margin-top:6px;background:var(--bg)}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.lab div{border-radius:12px;padding:12px 14px;border-left:8px solid}
+.lab b{font-family:Archivo}.lab p{margin:4px 0 0;font-size:15px}
+.qs li{margin:6px 0}.src{font-size:14px;color:var(--mut)}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--rule)}
+</style>
+<main id="rules" class="hide rules">
+<section class="band"><div class="wrap">
+ <h2>Five rules for every heart diagnosis</h2>
+ <div class="rl" id="rl"></div>
+ <p style="margin:16px 0 0;font-weight:700">If you are unsure between two colours, choose the higher one.</p>
+</div></section>
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+ <h2>The pregnancy, week by week</h2>
+ <div class="preg">
+  <div class="wk"><b>18–22 wk</b><span>Anomaly scan: abnormal heart view. Refer for fetal echo within 1–2 weeks.</span></div>
+  <div class="wk"><b>Echo</b><span>Diagnosis and level. Offer genetic testing (microarray, 22q11.2).</span></div>
+  <div class="wk"><b>Before 24 wk</b><span>Full counselling, including termination where lethal or severe (MTP Act; Medical Board beyond 24 wk).</span></div>
+  <div class="wk"><b>28–32 wk</b><span>Choose the centre. Family plans stay near it. Funding: RBSK, PM-JAY.</span></div>
+  <div class="wk" style="border-top-color:var(--o)"><b>34–37 wk</b><span>Repeat echo. The colour can change now — this one decides.</span></div>
+  <div class="wk" style="border-top-color:var(--r)"><b>37–39 wk</b><span>Call the team 1–2 weeks ahead. Fix the date. Deliver at 39 weeks.</span></div>
+ </div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>My referral centres</h2>
+ <p style="margin:0 0 12px;color:var(--mut)">Saved only in this browser. They appear on every diagnosis page and in the referral message.</p>
+ <div class="cent">
+  <div><label for="c2">Yellow: nearest NICU with PGE1 and a paediatric cardiologist</label><input id="c2" placeholder="Hospital, city, phone"></div>
+  <div><label for="c3">Orange / red: nearest paediatric heart-surgery centre</label><input id="c3" placeholder="Hospital, city, phone"></div>
+ </div>
+</div></section>
+<section class="band" style="background:var(--bg2)"><div class="wrap">
+ <h2>Labour starts at your hospital before transfer</h2>
+ <div class="lab" id="lab"></div>
+</div></section>
+<section class="band"><div class="wrap">
+ <h2>Four questions for the fetal cardiologist</h2>
+ <p style="margin:0 0 8px;color:var(--mut)">If the report gives no level of care, these four answers decide the colour.</p>
+ <ol class="qs"><li>Will the baby depend on the duct after birth — does it need PGE1?</li><li>Will it need a catheter procedure or surgery in the first hours?</li><li>What level of care (LOC 1–4) do you assign, and where should she deliver?</li><li>When will you repeat the echo — and which finding would change the plan?</li></ol>
+ <details class="tg" style="margin-top:20px"><summary>Sources</summary><ul class="src">
+  <li>Donofrio MT et al. Specialized delivery room planning for fetuses with critical congenital heart disease. Am J Cardiol 2013;111:737–47 (level of care 1–4).</li>
+  <li>Donofrio MT et al. Diagnosis and treatment of fetal cardiac disease. AHA Scientific Statement. Circulation 2014;129:2183–242.</li>
+  <li>Patel SR, Michelfelder E. Prenatal diagnosis of CHD: the crucial role of perinatal and delivery planning. J Cardiovasc Dev Dis 2024;11:108.</li>
+  <li>Johns Hopkins All Children’s. High-risk neonatal cardiac deliveries clinical pathway, 2023.</li>
+  <li>Peyvandi S et al. SCAMP for prenatal CHD: vaginal birth and delivery at 39 weeks. J Am Heart Assoc 2021;10:e021598.</li>
+  <li>Lesion list and level-of-care column: Three Roads – Fetal Heart Atlas.</li></ul></details>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">A decision aid built from the <a href="https://claude.ai/artifact/RHCGn6r6wViGxcVP8yUgkD">Three Roads – Fetal Heart Atlas</a>. When the fetal cardiologist’s report gives a level of care, that level wins over this page.</div></footer>
+
+<script>
+{
+const LV={
+1:{k:"g",name:"Green",loc:"Level 1",short:"Deliver at your own hospital",rung:"Your hospital",sub:"Paediatrician at birth",
+ where:"Any hospital where a paediatrician examines the baby after birth.",whereWhy:"No trouble is expected in the delivery room or in the first days. The cardiologist sees the baby later.",
+ when:"Normal obstetric timing. Aim for 39 weeks or later.",whenWhy:"Babies with heart disease do worse when born early. The heart alone is not a reason for early delivery.",
+ how:"Vaginal birth. Caesarean only for the usual obstetric reasons.",howWhy:"The heart lesion does not change the mode of delivery.",
+ first:"Routine newborn care. Pulse oximetry before discharge. Echo before discharge, or on the date the cardiologist gives.",
+ sick:"Weeks to months, or never",parent:"Your baby is expected to be well at birth. The heart needs a check-up and follow-up, and maybe an operation months later."},
+2:{k:"y",name:"Yellow",loc:"Level 2",short:"Deliver where PGE1, a NICU and a heart team are ready",rung:"NICU + PGE1",sub:"Heart surgery nearby",
+ where:"Best: at the paediatric heart-surgery centre. Minimum: a NICU with a paediatric cardiologist and PGE1 (alprostadil) in stock, close to that centre.",whereWhy:"The baby is usually stable at birth but lives on the ductus arteriosus. As the duct closes over hours to days, the baby collapses unless PGE1 keeps it open. Long transport of a sick newborn raises deaths, so moving the mother is safer than moving the baby.",
+ when:"Planned at 39 weeks. Induction is fine, so the bed and team are ready.",whenWhy:"Babies with heart disease do worse when born early. A planned date avoids a weekend or night arrival.",
+ how:"Vaginal birth. Caesarean only for obstetric reasons.",howWhy:"Caesarean gives the baby no advantage here.",
+ first:"Neonatologist at delivery. IV or umbilical line. PGE1 as the cardiologist advises. Echo the same day, then the surgical team.",
+ sick:"Hours to days, as the duct closes (day 1 to 10)",parent:"Your baby will probably look well at birth, but will need a drip to keep a blood vessel open, and a heart procedure in the first days or weeks."},
+3:{k:"o",name:"Orange",loc:"Level 3",short:"Deliver inside the heart-surgery centre",rung:"Heart centre",sub:"Cardiologist in the room",
+ where:"Inside the paediatric heart-surgery centre, with a paediatric cardiologist in the delivery room.",whereWhy:"The baby may become unstable within minutes to hours of cord clamping and may need a catheter procedure, such as balloon atrial septostomy, in the same building.",
+ when:"Planned at 39 weeks, on a weekday, in daytime hours.",whenWhy:"Births out of hours delay the emergency procedure. A fixed time makes sure the whole team is present.",
+ how:"Planned induction. Vaginal birth is fine; caesarean for obstetric reasons.",howWhy:"What matters is the time and the place, not the route.",
+ first:"Cardiologist and neonatologist in the room. Umbilical lines. Echo within the first hour. Cath lab ready.",
+ sick:"Minutes to hours",parent:"Your baby may need help in the first hours after birth, so you must deliver in the hospital where the heart team works."},
+4:{k:"r",name:"Red",loc:"Level 4",short:"Heart centre, with the team and theatre ready at birth",rung:"Heart centre, team waiting",sub:"Cath lab / theatre open",
+ where:"Inside the heart-surgery centre, with the cath lab or operating theatre — and ventilation or ECMO where available — ready at the moment of birth.",whereWhy:"The baby is expected to collapse within minutes of the cord being cut unless a procedure is done at once.",
+ when:"A fixed date and time chosen by the team, usually 39 weeks. Earlier only for hydrops or a failing fetal heart.",whenWhy:"The whole team has to be present at birth. That needs a planned time.",
+ how:"Planned induction or planned caesarean, whichever brings the full team together at a known time.",howWhy:"Here caesarean is used to control timing, not for the baby’s heart itself.",
+ first:"Full team in the room. Intubation and lines. Immediate procedure: open the atrial septum, relieve the blockage, or emergency surgery.",
+ sick:"Minutes",parent:"Your baby will need an emergency heart procedure straight after birth. You must deliver in the heart centre, on a planned day, with the team waiting."}};
+const GF=[["Hydrops, or fluid around the heart, lungs or abdomen",4],["Poor heart function or heart failure",3],["Fetal heart rate stays below 55/min or above 200/min",3]];
+/* lesion: id,n name,a aliases,p plain words,s atlas line,r atlas road,b base level,f flags,x first-hour extra,nx what next,c checks,g group,ob obstetric note */
+const L=[
+{id:"vsd",n:"VSD",a:"ventricular septal defect, hole in the heart, muscular, perimembranous",b:1,g:"Holes",p:"A hole in the wall between the two pumping chambers.",s:"A doorway in the dividing wall.",r:"None",f:[],x:["Echo in the first weeks; before discharge if the hole is large."],nx:"Small holes often close on their own. Large ones may cause breathlessness at 4–8 weeks and need surgery at about 3–6 months.",c:["Large or ‘malalignment’ VSD: ask whether the outflow tracts are normal, and offer 22q11.2 testing."]},
+{id:"asd",n:"ASD (secundum)",a:"atrial septal defect, foramen ovale, PFO",b:1,g:"Holes",p:"The door between the two upper chambers. It must be open before birth, so a true ASD is judged only after birth.",s:"The fetal door that cannot be judged until birth.",r:"None",f:[],x:["Echo after birth only if the cardiologist asks."],nx:"Small ones close. Larger ones are closed later in childhood, often by catheter.",c:["A ‘primum’ ASD is part of AVSD — open AVSD instead.","Thumb or forearm defect too: think Holt–Oram."]},
+{id:"avsd",n:"AVSD",a:"atrioventricular septal defect, AV canal, endocardial cushion defect, primum ASD",b:1,g:"Holes",p:"The centre of the heart has not formed: one large hole and one common valve shared by both sides.",s:"The plus sign has lost its centre.",r:"None at birth",f:[["‘Unbalanced’ — one ventricle is small",2],["Severe leak of the common valve",3],["Heart block (slow fetal heart rate)",3]],x:["Echo before discharge."],nx:"Lungs flood as the weeks pass; breathlessness at 4–8 weeks. Full repair at about 3–6 months.",c:["About half have Down syndrome — offer karyotype or microarray if not done.","Abnormal situs: think heterotaxy (open the isomerism pages)."]},
+{id:"tof",n:"Tetralogy of Fallot",a:"TOF, Fallot, tetralogy",b:1,g:"Outlets",p:"A large aorta sits over a VSD, and the way out to the lungs is narrow.",s:"A large aorta rides the septum like a horse on a fence.",r:"None (mild) / duct if severe",f:[["Severe narrowing to the lungs, tiny pulmonary arteries, or reversed flow in the duct",2]],x:["Oxygen saturation check; echo before discharge."],nx:"Blue spells can start in the first months. Full repair usually at 3–6 months.",c:["22q11.2 deletion in about 1 in 6 — offer microarray.","Absent pulmonary valve or pulmonary atresia on the report? Open those pages instead."]},
+{id:"mps",n:"Pulmonary stenosis, mild–moderate",a:"PS, pulmonary valve stenosis",b:1,g:"Outlets",p:"The valve to the lungs is narrow, but blood still goes forward to the lungs.",s:"The right exit is narrowed but open.",r:"None",x:["Echo after birth."],f:[["Called ‘critical’, or reversed flow in the duct",2]],nx:"Balloon widening of the valve later if needed.",c:["Noonan syndrome if the valve is thick (dysplastic).","It can get worse: ask for a repeat scan."]},
+{id:"cctga",n:"Corrected TGA (ccTGA)",a:"congenitally corrected transposition, L-TGA, levo",b:1,g:"Outlets",p:"Both the pumping chambers and the arteries are swapped, so blood still goes the right way — but the right ventricle pumps to the body.",s:"Rooms and pipes both swapped: the double switch of nature.",r:"None if isolated",f:[["With VSD and severe pulmonary narrowing or atresia",2],["Complete heart block",3]],x:["ECG and echo after birth."],nx:"Life-long follow-up. Heart block risk rises every year (about 10% at birth).",c:["Check the fetal heart rhythm at every visit."]},
+{id:"rarch",n:"Right aortic arch",a:"U sign, vascular ring, aberrant subclavian",b:1,g:"Extras",p:"The aorta passes on the right of the windpipe. Usually harmless, but it can form a ring round the windpipe and food pipe.",s:"The arch took the wrong side of the trachea.",r:"None",f:[],x:["Tell the paediatrician: watch for noisy breathing or choking on feeds."],nx:"Surgery only if a ring causes symptoms.",c:["With other heart defects or an aberrant subclavian artery: offer 22q11.2 testing."]},
+{id:"lsvc",n:"Persistent left SVC",a:"LSVC, left superior vena cava, dilated coronary sinus, four vessels",b:1,g:"Extras",p:"An extra vein on the left side, draining into the heart. Harmless on its own.",s:"A fourth guest on the terrace.",r:"None",f:[],x:["Routine care."],nx:"Nothing needed; worth noting for future lines or surgery.",c:["It travels with coarctation: if the arch looks small, open Coarctation."]},
+{id:"rhabdo",n:"Cardiac rhabdomyoma",a:"tumour, tumor, mass, tuberous sclerosis",b:1,g:"Extras",p:"Bright lumps in the heart muscle. They usually shrink after birth; the real issue is tuberous sclerosis.",s:"Bright pearls in the wall.",r:"None (unless an outflow is blocked)",f:[["A tumour blocks an inflow or outflow",2],["Rhythm disturbance",3]],x:["ECG and echo after birth."],nx:"Tumours regress. Follow-up for tuberous sclerosis (seizures, skin, kidneys).",c:["Multiple tumours: tuberous sclerosis in about 95%. Fetal brain MRI and TSC1/TSC2 testing."]},
+{id:"lai",n:"Left isomerism",a:"heterotaxy, polysplenia, interrupted IVC, azygos",b:1,g:"Extras",p:"Both sides of the body are built as left sides. The heart may lack its pacemaker and beat slowly.",s:"Two left sides (BIAS) – no sinus node, no IVC.",r:"Sometimes systemic",f:[["Unbalanced AVSD or arch narrowing",2],["Complete heart block",3]],x:["ECG at birth."],nx:"Depends on the heart block and the AVSD. Check the gut for malrotation.",c:["Heart block with a structural heart is much worse than immune block."]},
+{id:"pac",n:"Ectopic beats",a:"extrasystoles, PACs, irregular rhythm, premature atrial contractions, dropped beats",b:1,g:"Rhythm",extra:1,p:"Extra early beats from the upper chambers. The most common irregular fetal rhythm, almost always harmless.",s:"Not in the atlas.",r:"None",f:[["Runs of fast rate (tachycardia)",2]],x:["ECG after birth if the beats persist."],nx:"They usually stop before or soon after birth.",c:["Check the fetal heart rate every 1–2 weeks until the beats stop; a few go on to tachycardia.","Cut down caffeine; avoid decongestants."]},
+{id:"hlhs",n:"HLHS",a:"hypoplastic left heart syndrome, small left ventricle, mitral atresia, aortic atresia, single ventricle",b:2,g:"Duct feeds the body (HACI)",p:"The left side of the heart is too small to pump. The right side does all the work, and the body gets blood only through the duct.",s:"The left room is locked; the duct carries the whole house.",r:"Duct (systemic) + atrial door",f:[["‘Restrictive’ foramen ovale, or pulmonary-vein VTI ratio below 5",3],["‘Intact’ or severely restrictive atrial septum, or VTI ratio below 3",4]],x:["PGE1 soon after birth.","Do not give extra oxygen: aim for saturation 75–85%."],nx:"First of three operations (Norwood or hybrid) in the first 1–2 weeks; then at about 4–6 months and 2–4 years.",c:["Repeat echo at 34–37 weeks for the atrial septum.","A girl: think Turner syndrome. Offer microarray.","Counsel on all options, including termination within the legal window and comfort care."]},
+{id:"cas",n:"Critical aortic stenosis",a:"AS, aortic valve stenosis, evolving HLHS",b:2,g:"Duct feeds the body (HACI)",p:"The outlet valve of the left pump is nearly shut. The left pump strains and may fail.",s:"The left pump is choking and swelling.",r:"Duct (systemic)",f:[["Poor left ventricle, bright lining (EFE), or left-to-right flow at the foramen",3],["Restrictive atrial septum",4]],x:["PGE1 soon after birth."],nx:"Balloon opening of the valve in the first days. Some go down the HLHS path.",c:["Serial scans: it can turn into HLHS."]},
+{id:"coa",n:"Coarctation of the aorta",a:"CoA, coarct, arch hypoplasia, ventricular disproportion, small aortic isthmus",b:2,g:"Duct feeds the body (HACI)",p:"A narrowing of the aorta beyond the neck vessels. Before birth the duct hides it; it shows when the duct closes.",s:"The lopsided see-saw.",r:"Duct (systemic) if severe",f:[],x:["Do not discharge before an echo — even if the baby looks well.","Check femoral pulses and saturation in the right hand and a foot.","PGE1 only if the echo confirms a tight narrowing or the baby becomes unwell."],nx:"Many prenatal suspicions turn out normal. If confirmed, surgery in the first weeks.",ob:"Suspected coarctation is the commonest false alarm and the most dangerous miss: collapse often comes on day 3–10, after going home.",c:["A girl: think Turner syndrome."]},
+{id:"iaa",n:"Interrupted aortic arch",a:"IAA, interrupted arch",b:2,g:"Duct feeds the body (HACI)",p:"There is a gap in the aortic arch. The lower body gets blood only through the duct.",s:"The arch ends in a cul-de-sac.",r:"Duct (systemic)",f:[],x:["PGE1 at birth.","Check calcium. If blood is needed, give irradiated blood (treat as 22q11.2 until proven otherwise)."],nx:"Surgery in the first week.",c:["22q11.2 deletion in about half (type B). Test."]},
+{id:"paivs",n:"Pulmonary atresia, intact septum",a:"PA-IVS, PAIVS, pulmonary atresia",b:2,g:"Duct feeds the lungs (STEP-T)",p:"The outlet of the right pump is sealed. The lungs get blood only through the duct.",s:"A thick, small, angry RV with no exit.",r:"Duct (pulmonary)",f:[],x:["PGE1 soon after birth."],nx:"A procedure in the first week: open the valve, or a shunt or duct stent.",c:["‘Coronary sinusoids’ on the report make it more complex — ask the cardiologist."]},
+{id:"cps",n:"Critical pulmonary stenosis",a:"critical PS, pinhole pulmonary valve",b:2,g:"Duct feeds the lungs (STEP-T)",p:"The valve to the lungs is a pinhole. The lungs depend on the duct.",s:"The right exit is a keyhole.",r:"Duct (pulmonary)",f:[],x:["PGE1 if flow in the duct is reversed."],nx:"Balloon opening of the valve in the first days.",c:["Noonan syndrome if the valve is thick (dysplastic)."]},
+{id:"pavsd",n:"Pulmonary atresia with VSD",a:"PA-VSD, TOF with pulmonary atresia, MAPCAs",b:2,g:"Duct feeds the lungs (STEP-T)",p:"Fallot with the lung outlet fully shut. The lungs get blood from the duct, or from extra arteries (MAPCAs).",s:"The horse with no tail.",r:"Duct (pulmonary) unless MAPCAs",f:[],x:["PGE1 unless the cardiologist says the extra arteries are enough."],nx:"Procedures in the first weeks; often more than one.",c:["22q11.2 deletion is common — test."]},
+{id:"ebstein",n:"Ebstein anomaly",a:"Ebstein's, tricuspid regurgitation, displaced tricuspid valve, cardiomegaly",b:2,g:"Duct feeds the lungs (STEP-T)",p:"The right inlet valve sits too low and leaks badly. The right atrium balloons and the heart fills the chest.",s:"The tricuspid valve has slid down the stairs.",r:"Duct (pulmonary) if functional atresia",f:[["No forward flow to the lungs (‘functional pulmonary atresia’) or a ‘circular shunt’",3],["Heart fills most of the chest",3]],x:["Breathing support may be needed (small lungs).","PGE1 only on the cardiologist’s advice."],nx:"Mild cases may need nothing for years. Severe newborn cases carry a high risk.",c:["Poor signs: diagnosis before 32 weeks, pulmonary regurgitation, effusion."]},
+{id:"ta",n:"Tricuspid atresia",a:"TA, single ventricle, absent right AV connection",b:2,g:"Duct feeds the lungs (STEP-T)",p:"The right inlet valve never formed. Blood must cross the foramen ovale, and one pump does all the work.",s:"The right inlet is a brick wall.",r:"Depends on great arteries",f:[["Restrictive foramen ovale",3]],x:["PGE1 if the lungs (or, with transposed arteries, the body) depend on the duct."],nx:"Single-ventricle path: a procedure in the first weeks, then two operations in early childhood.",c:["Ask: are the great arteries normal or transposed? It decides which flow needs the duct."]},
+{id:"dorv",n:"DORV",a:"double outlet right ventricle, Taussig-Bing",b:2,g:"Mixing and mix-ups",p:"Both big arteries leave the right ventricle. It behaves like a VSD, like Fallot, or like TGA, depending on where the hole sits.",s:"Both pipes come out of the same room.",r:"Varies (TOF-like or TGA-like)",f:[["‘Subpulmonary VSD’, Taussig–Bing or TGA-type",3]],x:["Echo the same day. PGE1 if duct-dependent."],nx:"Surgery in the first weeks or months, by type.",c:["Offer microarray."]},
+{id:"truncus",n:"Truncus arteriosus",a:"common arterial trunk, CAT",b:2,g:"Mixing and mix-ups",p:"A single artery leaves the heart and feeds the body, lungs and heart. The lungs get flooded.",s:"One trunk, many branches: the tree with no sibling.",r:"Usually none at birth",f:[["Severe leak of the truncal valve",3]],x:["Usually no PGE1 (unless the arch is interrupted).","Check calcium; irradiated blood if transfusion is needed."],nx:"Breathlessness within weeks. Repair in the first weeks.",c:["22q11.2 deletion in about 1 in 3 — test."]},
+{id:"tapvr",n:"TAPVR / TAPVC",a:"total anomalous pulmonary venous return, connection, vertical vein, infracardiac",b:2,g:"Mixing and mix-ups",p:"The lung veins drain to the wrong place instead of the left atrium. If their path is narrow (‘obstructed’), the lungs flood and the baby cannot take up oxygen.",s:"The left atrium has no back door.",r:"Drainage (T-H-T) – PGE1 does not fix it",f:[["‘Obstructed’, infracardiac (below the diaphragm), or continuous high-speed flow in the vertical vein — or the report is unsure",4]],x:["PGE1 does not fix this lesion."],nx:"Obstructed: emergency surgery within hours. Unobstructed: surgery in the first weeks.",c:["The most-missed lesion. Look for right isomerism."]},
+{id:"rai",n:"Right isomerism",a:"heterotaxy, asplenia, Ivemark",b:2,g:"Mixing and mix-ups",p:"Both sides of the body are built as right sides. No spleen, and the heart usually has several faults together.",s:"A building whose architect forgot left from right.",r:"Often pulmonary; + T-H-T if obstructed TAPVR",f:[["Obstructed TAPVR",4]],x:["PGE1 if the lungs depend on the duct.","No spleen: the paediatrician starts infection prophylaxis."],nx:"Most go down the single-ventricle path. Outlook guarded.",c:["Check the gut for malrotation."]},
+{id:"chb",n:"Complete heart block (anti-Ro)",a:"CHB, immune heart block, AV block, bradycardia, slow heart, lupus, SSA",b:2,g:"Rhythm",p:"The mother’s anti-Ro antibodies have damaged the baby’s heart wiring. The lower chambers beat slowly on their own.",s:"Two clocks out of sync.",r:"None",f:[["Ventricular rate below 55/min, poor function, or bright lining (EFE)",3]],x:["ECG at birth. Isoprenaline and temporary pacing ready."],nx:"Pacemaker if the rate is low or the heart fails. Mortality is close to 1 in 5.",ob:"The CTG cannot be read in labour (fixed slow rate). Most are delivered by planned caesarean for this reason.",c:["Mother: rheumatology review (lupus, Sjögren). Hydroxychloroquine in the next pregnancy.","Baby: watch for neonatal lupus rash and low blood counts."]},
+{id:"svt",n:"Fetal tachycardia (SVT / flutter)",a:"supraventricular tachycardia, atrial flutter, fast heart, arrhythmia",b:2,g:"Rhythm",extra:1,p:"The fetal heart races at 220–300 beats a minute. Long runs can cause heart failure and hydrops.",s:"Not in the atlas.",r:"None",f:[["Not controlled on treatment",3]],x:["ECG at birth. Cardiologist ready with drugs or cardioversion."],nx:"Most settle on treatment. Flutter often does not come back after birth.",ob:"Treatment of the mother (digoxin, flecainide, sotalol) only in a fetal-medicine centre with maternal ECG monitoring. If the fetus is still racing, the CTG cannot be read — caesarean is usual.",c:[]},
+{id:"dtga",n:"d-TGA (transposition)",a:"transposition of the great arteries, TGA, D-TGA, simple TGA, parallel circulation",b:3,g:"Needs the team at birth",p:"The two big arteries are swapped. Blue blood goes back to the body. The baby survives only if blood mixes through the foramen ovale and the duct.",s:"Two parallel pipes, two separate circles.",r:"Atrial door + duct (T-H-T)",f:[["Foramen ovale ‘restrictive’ — small, flat, fixed or over-mobile flap — or the duct is narrow or flows abnormally",4]],x:["PGE1 soon after birth.","Balloon atrial septostomy may be needed within hours."],nx:"Arterial switch operation in the first 1–3 weeks — usually a complete fix.",ob:"Never deliver d-TGA away from the heart centre: a normal-looking septum before birth does not rule out an emergency septostomy.",c:[]},
+{id:"tofapv",n:"Fallot with absent pulmonary valve",a:"TOF-APV, absent pulmonary valve syndrome, dilated pulmonary arteries",b:3,g:"Needs the team at birth",p:"Fallot with no pulmonary valve. Blood rushes back and forth and blows the lung arteries up like balloons; they squeeze the windpipe.",s:"The balloon pulmonary arteries.",r:"Not duct-dependent – the danger is the airway",f:[["Signs of airway squeeze, or polyhydramnios",4]],x:["Airway team at birth; intubation may be difficult.","Lying the baby face-down helps.","No PGE1 — not duct-dependent."],nx:"Surgery in the first weeks or months, depending on breathing.",c:["22q11.2 deletion in about 1 in 3 — test."]}
+];
+const RED=[["hlhs",1,"HLHS with intact or severely restrictive atrial septum"],["dtga",0,"d-TGA with a restrictive foramen or abnormal duct"],["tapvr",0,"Obstructed TAPVR"],["tofapv",0,"Absent pulmonary valve squeezing the airway"],["cas",1,"Critical AS with restrictive septum"]];
+const RULES=[
+["M8 34h28l-4-14H12z M14 20l4-10h8l4 10 M20 10V4h4v6","Move the mother, not the baby","Transfer in the womb is the safest ambulance. Long transport of a sick newborn raises deaths."],
+["M22 6a16 16 0 1 0 .01 0z M22 12v10l7 5","Aim for 39 weeks","Early-term birth worsens outcomes in heart disease. The heart alone is not a reason to deliver early."],
+["M8 22h28 M22 8v28","Obstetrics decides the mode","Vaginal birth is fine for almost all. Caesarean for obstetric reasons — or to fix the time in red cases, and when a fetal arrhythmia makes the CTG unreadable."],
+["M6 24c6-12 10 8 16-4s10 8 16-4 M6 34h32","Repeat the echo at 34–37 weeks","The septum in HLHS and TGA, the arch in coarctation and Ebstein all change. The late echo sets the final colour."],
+["M10 8h24v28H10z M16 16h12 M16 22h12 M16 28h8","Call the team 1–2 weeks before","Fix the date, the bed and the people. Confirm PGE1 is in stock. Send the echo report with the mother."]];
+const LAB=[[1,"Carry on. Normal delivery and newborn care. Echo as planned."],[2,"Deliver. Call the neonatologist and the cardiac centre now. Start PGE1 if you have it and they advise. Keep oxygen low in HLHS. Transfer the baby the same day."],[3,"If labour is early and the fetus is well, transfer the mother now. If birth is close, deliver, call the centre at once, start PGE1 if this lesion needs it, and send the baby with a ventilator-equipped transport."],[4,"Transfer the mother at once if there is any time. If not, deliver with your best neonatal team, start PGE1 if this lesion needs it, call the centre before the cord is cut, and arrange immediate transport."]];
+const $=s=>document.querySelector(s),col=l=>`var(--${LV[l].k})`,soft=l=>`var(--${LV[l].k}s)`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON=[null,"M10 40V22l14-10 14 10v18z M20 40v-9h8v9","M6 40V16h36v24z M20 10h8v12h-8z M18 16v-6 M30 16v-6 M14 28h6v6h-6z M28 28h6v6h-6z","M6 40V14h36v26z M24 33c-9-6-11-10-8-13 2-2 6-2 8 2 2-4 6-4 8-2 3 3 1 7-8 13z","M4 40V12h40v28z M22 33c-9-6-11-10-8-13 2-2 6-2 8 2 2-4 6-4 8-2 3 3 1 7-8 13z M36 4l-4 8h5l-4 8"];
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function ladder(el,on){el.classList.toggle("pick",!!on);el.innerHTML=[1,2,3,4].map(l=>`<a class="rung l${l}${on===l?" on":""}" href="#home" data-b="${l}"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="${ICON[l]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${LV[l].name}</b><span>${LV[l].rung}<br>${LV[l].sub}</span></a>`).join("")}
+function bands(){
+ $("#bands").innerHTML=[1,2,3,4].map(l=>{
+  const v=LV[l],ls=L.filter(x=>x.b===l),gs=[...new Set(ls.map(x=>x.g))];
+  const body=l<4?gs.map(g=>`<div class="grp"><h3>${g}</h3><div class="chips">${ls.filter(x=>x.g===g).map(x=>`<a class="chip" href="#${x.id}" data-s="${esc((x.n+" "+x.a).toLowerCase())}" style="color:${col(l)}"><span style="color:var(--ink)">${x.n}</span>${x.f.length?`<span class="up" title="Can go up a colour">↑</span>`:""}</a>`).join("")}</div></div>`).join("")
+  :`<div class="grp"><h3>No diagnosis starts red. It turns red when the report says:</h3><div class="chips">${RED.map(([id,fi,t])=>`<a class="chip" href="#${id}-f${fi}" data-s="${esc((t+" "+L.find(x=>x.id===id).a).toLowerCase())}" style="color:${col(4)}"><span style="color:var(--ink)">${t}</span></a>`).join("")}</div><p style="margin:10px 0 0;color:var(--mut);font-size:15px">…and any diagnosis at all with hydrops, or obstructed TAPVR in isomerism.</p></div>`;
+  return `<div class="lv band" id="b${l}" style="padding-inline:0"><div class="lvh"><div class="dot" style="background:${col(l)}${l===2?";color:#1d1600":""}">${l}</div><div><h2>${v.name}: ${v.short}</h2><p>${v.where}</p><span class="sick"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Baby gets sick in: <b>${v.sick}</b></span></div></div>${body}</div>`}).join("");
+}
+function filt(){const q=$("#q").value.trim().toLowerCase();let n=0;
+ document.querySelectorAll("#bands .chip").forEach(c=>{const ok=!q||q.split(/\s+/).every(w=>c.dataset.s.includes(w));c.classList.toggle("hide",!ok);if(ok)n++});
+ document.querySelectorAll("#bands .grp").forEach(g=>g.classList.toggle("hide",!!q&&!g.querySelector(".chip:not(.hide)")));
+ document.querySelectorAll("#bands .lv").forEach(b=>b.classList.toggle("hide",!!q&&!b.querySelector(".chip:not(.hide)")));
+ $("#nores").style.display=n?"none":"block"}
+let cur=null,ticks=new Set(),gaVal="";
+function level(x){let l=x.b;ticks.forEach(k=>{const [t,i]=k.split(":"),lv=t==="f"?x.f[i][1]:GF[i][1];if(lv>l)l=lv});return l}
+function centre(l){return l>=3?store.get("c3"):l===2?(store.get("c2")||store.get("c3")):""}
+function tile(icon,k,txt,why){return `<div class="tile"><div class="k"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${icon}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${k}</div><p>${txt}</p>${why?`<details><summary>Why</summary><p>${why}</p></details>`:""}</div>`}
+function render(){
+ const x=cur,l=level(x),v=LV[l],tag=$("#tag"),mc=centre(l);
+ tag.style.setProperty("--lc",col(l));
+ const flags=x.f.map((f,i)=>`<label><input type="checkbox" data-k="f:${i}" ${ticks.has("f:"+i)?"checked":""}><span>${f[0]}<span class="to" style="background:${col(f[1])}${f[1]===2?";color:#1d1600":""}">→ ${LV[f[1]].name}</span></span></label>`).join("")
+  +`<div class="gl">Any diagnosis:</div>`+GF.map((f,i)=>`<label><input type="checkbox" data-k="g:${i}" ${ticks.has("g:"+i)?"checked":""}><span>${f[0]}<span class="to" style="background:${col(f[1])}">→ ${LV[f[1]].name}</span></span></label>`).join("");
+ const first=[v.first,...x.x];
+ tag.innerHTML=`<div class="tag-h l${l}"><div><h1>${x.n}</h1><div class="al">${x.a}</div></div><div class="lvl"><big>${v.name}</big><small>${v.loc} of care</small></div></div>
+ <div class="tag-b">
+  <p class="plain">${x.p}</p>
+  <div class="ladder pick" id="lad2" style="margin:0 0 0"></div><div class="base" style="margin-bottom:22px"></div>
+  <div class="flags"><h3>Does the echo report say any of these?</h3>${flags}</div>
+  ${x.ob?`<p style="margin:0 0 18px;padding:12px 14px;border-radius:10px;background:${soft(l)}"><b>For the obstetrician:</b> ${x.ob}</p>`:""}
+  <div class="tiles">
+   ${tile("M9 16s5-5 5-9a5 5 0 0 0-10 0c0 4 5 9 5 9z M9 7h.01","WHERE",v.where+(mc?`<br><b>Your centre:</b> ${esc(mc)}`:""),v.whereWhy)}
+   ${tile("M9 2a7 7 0 1 0 .01 0z M9 5v4l3 2","WHEN",v.when,v.whenWhy)}
+   ${tile("M3 9h12 M11 5l4 4-4 4","HOW",v.how,v.howWhy)}
+   ${tile("M9 2v3 M9 13v3 M2 9h3 M13 9h3 M9 6a3 3 0 1 0 .01 0z","FIRST HOUR",first.join(" "),"")}
+  </div>
+  <h3 style="font-size:18px;margin-bottom:12px">The road from now</h3>
+  <div class="tl">
+   <div class="st"><i></i><b>Now</b><span>Counsel; genetics; choose ${l>1?"the centre":"your hospital"}.</span></div>
+   <div class="st"><i></i><b>34–37 wk</b><span>Repeat echo. Re-tick this list.</span></div>
+   <div class="st hot"><i></i><b>39 wk</b><span>${l===1?"Deliver here.":l===2?"Deliver at the NICU / heart centre.":"Planned daytime birth in the heart centre."}</span></div>
+   <div class="st hot"><i></i><b>Birth</b><span>Sick in: ${v.sick.toLowerCase()}.</span></div>
+   <div class="st"><i></i><b>After</b><span>${x.nx}</span></div>
+  </div>
+  <details class="tg"><summary>In plain words for the parents</summary><p>${x.p} ${v.parent}</p></details>
+  ${x.c.length?`<details class="tg"><summary>Extra checks</summary><ul>${x.c.map(c=>`<li>${c}</li>`).join("")}</ul></details>`:""}
+  <details class="tg"><summary>If labour starts at your hospital</summary><p>${LAB[l-1][1]}</p></details>
+  <details class="tg"><summary>From the Three Roads atlas</summary><p><span class="atl">“${x.s}”</span><br>Road it borrows: ${x.r}.${x.extra?" (This entry was added here; it is not one of the atlas lesions.)":""} <a href="https://claude.ai/artifact/RHCGn6r6wViGxcVP8yUgkD" data-atl="${x.extra?"":x.id}">Open the atlas</a></p></details>
+  <details class="tg"><summary>Referral message for the cardiac centre</summary>
+   <div class="ref"><label for="ga">Weeks now</label><input id="ga" inputmode="decimal" placeholder="e.g. 30"><button class="btn" id="cp">Copy message</button><span id="cpm" role="status"></span></div>
+   <textarea id="msg" readonly></textarea></details>
+ </div>`;
+ ladder($("#lad2"),l);
+ const ga=$("#ga");ga.value=gaVal;ga.addEventListener("input",()=>{gaVal=ga.value;msg()});$("#cp").addEventListener("click",copy);msg();
+}
+function msg(){const x=cur,l=level(x),v=LV[l],ga=$("#ga").value.trim();
+ const fl=[...ticks].map(k=>{const[t,i]=k.split(":");return t==="f"?x.f[i][0]:GF[i][0]});
+ $("#msg").value=`Fetal heart referral — delivery planning\nDiagnosis on fetal echo: ${x.n}${fl.length?"\nReport also notes: "+fl.join("; "):""}\nGestation now: ${ga?ga+" weeks":"—"}\nExpected need: ${v.name} (${v.loc} of care) — ${v.short.toLowerCase()}.\nRequest: please review and confirm the level of care, the delivery place and date (aim 39 weeks), PGE1 availability, and the plan for the first hour. Echo report attached.`}
+function copy(){const t=$("#msg");navigator.clipboard.writeText(t.value).then(()=>{$("#cpm").textContent="Copied"},()=>{t.select();$("#cpm").textContent="Press Ctrl+C / long-press to copy"})}
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||!cur)return;e.target.checked?ticks.add(k):ticks.delete(k);const y=scrollY;render();scrollTo(0,y)});
+const EMB=document.documentElement.classList.contains("emb");
+document.addEventListener("click",e=>{const a=e.target.closest("[data-atl]");if(a&&EMB&&a.dataset.atl){e.preventDefault();parent.postMessage({wtd:"les",id:a.dataset.atl},location.origin)}});
+function route(){const h=(location.hash||"#home").slice(1),[id,f]=h.split("-");
+ const x=L.find(z=>z.id===id);
+ ["home","lesion","rules"].forEach(m=>$("#"+m).classList.toggle("hide",m!==(x?"lesion":h==="rules"?"rules":"home")));
+$("#t-home").setAttribute("aria-current",h==="rules"?"false":"page");$("#t-rules").setAttribute("aria-current",h==="rules"?"page":"false");
+ if(x){if(cur!==x||f){cur=x;ticks=new Set();if(f&&/^f\d$/.test(f))ticks.add("f:"+f.slice(1))}render();scrollTo(0,0)}
+ if(EMB)parent.postMessage({wtd:"top"},location.origin);
+ else if(h.startsWith("b")){}else if(h==="rules")scrollTo(0,0)}
+ladder($("#lad1"),0);bands();
+$("#lad1").addEventListener("click",e=>{const a=e.target.closest("[data-b]");if(a){e.preventDefault();$("#b"+a.dataset.b).scrollIntoView({behavior:"smooth"})}});
+$("#q").addEventListener("input",filt);
+$("#rl").innerHTML=RULES.map(r=>`<div class="rc"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="${r[0]}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join("");
+$("#lab").innerHTML=LAB.map(([l,t])=>`<div style="border-color:${col(l)};background:${soft(l)}"><b>${LV[l].name}</b><p>${t}</p></div>`).join("");
+["c2","c3"].forEach(k=>{const i=$("#"+k);i.value=store.get(k);i.addEventListener("input",()=>store.set(k,i.value))});
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
